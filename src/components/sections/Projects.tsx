@@ -56,7 +56,7 @@ const OPENVERN: ProjectInfo = {
 const CAR_REPAIR: ProjectInfo = {
   title: 'Car Repair Management',
   description:
-    'A web app where mechanics keep each customer’s car and its repair history, with a Greek interface. Built with Next.js, TypeScript and Drizzle on SQLite, with unit and Playwright end-to-end tests running in CI.',
+    'A web app where mechanics keep each customer’s car and its repair history, with a Greek interface. Already in real-world use. Built with Next.js, TypeScript and Drizzle on SQLite, with unit and Playwright end-to-end tests running in CI.',
   links: [{ label: 'Source on GitHub', href: 'https://github.com/Steven404/car-repair-management' }],
 };
 

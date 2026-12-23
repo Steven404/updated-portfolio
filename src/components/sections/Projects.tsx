@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useScrollFadeIn } from '../../hooks/useScrollFadeIn';
 import { useTheme } from '../../hooks/useTheme';
 import { ButtonLink } from '../ui/ButtonLink';
 import { LinkArrow } from '../ui/LinkArrow';
 import { ScreenshotCarousel, type Screenshot } from '../ui/ScreenshotCarousel';
+import { EnlargeButton, ScreenshotLightbox } from '../ui/ScreenshotLightbox';
 import { StoreDialog } from './StoreDialog';
 
 interface ProjectLink {
@@ -33,6 +34,36 @@ const NOTES_SHOTS: Screenshot[] = NOTES_SHOT_ALTS.map((alt, i) => ({
   dark: `/images/notes-dark-${i + 1}.webp`,
   light: `/images/notes-light-${i + 1}.webp`,
 }));
+
+const OPENVERN_SHOTS: Screenshot[] = [
+  'Chat where the AI adds input validation to an API route, with a card listing proposed edits to four files waiting for review',
+  'Reviewing a proposed change as a diff, with buttons to accept or reject it before anything is written',
+].map((alt, i) => ({ alt, light: `/images/openvern-${i + 1}.webp` }));
+
+const CAR_REPAIR_SHOTS: Screenshot[] = [
+  'Vehicle list, in Greek: a search field above cards showing each car’s model, license plate, owner and number of repairs',
+  'A car’s page with its details beside its repair history, newest first',
+  'Editing a repair: date, mileage and formatted notes on the work done',
+].map((alt, i) => ({ alt, light: `/images/car-repair-${i + 1}.webp` }));
+
+const OPENVERN: ProjectInfo = {
+  title: 'OpenVern',
+  description:
+    'A desktop AI coding app I’m building with Electron, React and TypeScript. It works with any OpenRouter model, keeps file access inside the project folder, and lets you review each change as a diff before it’s written to disk.',
+  links: [{ label: 'Source on GitHub', href: 'https://github.com/Steven404/OpenVern' }],
+};
+
+const CAR_REPAIR: ProjectInfo = {
+  title: 'Car Repair Management',
+  description:
+    'A web app where mechanics keep each customer’s car and its repair history, with a Greek interface. Built with Next.js, TypeScript and Drizzle on SQLite, with unit and Playwright end-to-end tests running in CI.',
+  links: [{ label: 'Source on GitHub', href: 'https://github.com/Steven404/car-repair-management' }],
+};
+
+const LANGUAGE_TEACHER_SHOT: Screenshot = {
+  alt: 'Homepage of the language teacher site: headline “Your English Learning Journey Starts Here.” beside the English Lessons logo',
+  light: '/images/language-teacher.webp',
+};
 
 const NOTES_APP: ProjectInfo = {
   title: 'Offline Notes App',
@@ -162,10 +193,68 @@ function PlatformerVideo() {
   );
 }
 
+function LanguageTeacherImage() {
+  const [enlarged, setEnlarged] = useState(false);
+  const { alt, light } = LANGUAGE_TEACHER_SHOT;
+
+  return (
+    <div className="relative rounded-xl">
+      <img
+        src={light}
+        alt={alt}
+        width={2400}
+        height={1500}
+        loading="lazy"
+        decoding="async"
+        className="block w-full aspect-video object-cover object-top rounded-xl border border-line"
+      />
+      <EnlargeButton onClick={() => setEnlarged(true)} />
+      <ScreenshotLightbox
+        shots={[LANGUAGE_TEACHER_SHOT]}
+        current={0}
+        onSelect={() => {}}
+        label="Language Teacher Portfolio screenshot"
+        open={enlarged}
+        onClose={() => setEnlarged(false)}
+      />
+    </div>
+  );
+}
+
+interface FeaturedProjectProps {
+  project: ProjectInfo;
+  /** Which side the media sits on from md up; phones always lead with the text */
+  mediaSide: 'left' | 'right';
+  /** Give desktop screenshots the larger share of the row */
+  wideMedia?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+/** Open layout split by hairline rules, like About and Contact */
+function FeaturedProject({ project, mediaSide, wideMedia = false, className = 'mt-16', children }: FeaturedProjectProps) {
+  const ref = useScrollFadeIn<HTMLElement>(0.05);
+  const mediaLeft = mediaSide === 'left';
+
+  return (
+    <article
+      ref={ref}
+      className={`opacity-0 ${className} pt-12 border-t border-line grid gap-10 md:grid-cols-2 md:gap-16 items-center ${
+        wideMedia ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''
+      }`}
+    >
+      {/* Phones: say what it is before showing it */}
+      <div className={mediaLeft ? 'md:order-2' : undefined}>
+        <ProjectDetails project={project} large />
+      </div>
+      <div className={mediaLeft ? 'md:order-1' : undefined}>{children}</div>
+    </article>
+  );
+}
+
 export function Projects() {
   const { theme } = useTheme();
   const headingRef = useScrollFadeIn<HTMLDivElement>();
-  const featuredRef = useScrollFadeIn<HTMLElement>(0.05);
   const gridRef = useScrollFadeIn<HTMLDivElement>(0.05);
 
   return (
@@ -186,19 +275,17 @@ export function Projects() {
           </a>
         </div>
 
-        {/* Open layout split by hairline rules, like About and Contact */}
-        <article
-          ref={featuredRef}
-          className="opacity-0 mt-14 pt-12 border-t border-line grid gap-10 md:grid-cols-2 md:gap-16 items-center"
-        >
-          {/* Phones: say what it is before showing it */}
-          <div className="md:order-2">
-            <ProjectDetails project={NOTES_APP} large />
-          </div>
-          <div className="md:order-1">
-            <ScreenshotCarousel shots={NOTES_SHOTS} theme={theme} label="Offline Notes App screenshots" />
-          </div>
-        </article>
+        <FeaturedProject project={OPENVERN} mediaSide="right" wideMedia className="mt-14">
+          <ScreenshotCarousel shots={OPENVERN_SHOTS} theme={theme} label="OpenVern screenshots" frame="landscape" />
+        </FeaturedProject>
+
+        <FeaturedProject project={NOTES_APP} mediaSide="left">
+          <ScreenshotCarousel shots={NOTES_SHOTS} theme={theme} label="Offline Notes App screenshots" />
+        </FeaturedProject>
+
+        <FeaturedProject project={CAR_REPAIR} mediaSide="right" wideMedia>
+          <ScreenshotCarousel shots={CAR_REPAIR_SHOTS} theme={theme} label="Car Repair Management screenshots" frame="landscape" />
+        </FeaturedProject>
 
         <div ref={gridRef} className="opacity-0 mt-16 grid gap-x-12 gap-y-16 md:grid-cols-2">
           <article className="pt-12 border-t border-line flex flex-col gap-8">
@@ -207,15 +294,7 @@ export function Projects() {
           </article>
 
           <article className="pt-12 border-t border-line flex flex-col gap-8">
-            <img
-              src="/images/language-teacher.webp"
-              alt="Homepage of the language teacher site: headline “Your English Learning Journey Starts Here.” beside the English Lessons logo"
-              width={1100}
-              height={573}
-              loading="lazy"
-              decoding="async"
-              className="block w-full aspect-video object-cover object-top rounded-xl border border-line"
-            />
+            <LanguageTeacherImage />
             <ProjectDetails project={LANGUAGE_TEACHER} />
           </article>
         </div>

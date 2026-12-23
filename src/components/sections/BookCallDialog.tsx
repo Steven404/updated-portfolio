@@ -57,7 +57,7 @@ export function BookCallDialog({ calLink, open, onClose }: BookCallDialogProps) 
   if (open && !started) setStarted(true);
 
   return (
-    <Dialog open={open} onClose={onClose} labelledBy={titleId} wide>
+    <Dialog open={open} onClose={onClose} labelledBy={titleId} size="wide">
       <header className="grid grid-cols-[1fr_auto] md:grid-cols-[auto_1fr_auto] items-center gap-x-6 gap-y-4">
         {/* First in the DOM so it takes the initial focus */}
         <button

@@ -6,8 +6,8 @@ interface DialogProps {
   open: boolean;
   onClose: () => void;
   labelledBy: string;
-  /** Room for wider content, like an embedded booking page */
-  wide?: boolean;
+  /** `wide` fits an embedded booking page; `media` fills the screen with no panel, for enlarged images */
+  size?: 'default' | 'wide' | 'media';
   children: ReactNode;
 }
 
@@ -17,7 +17,7 @@ interface DialogProps {
  * (closed only once it has played, in every browser), click-outside to close
  * and the scroll lock (see `.dialog` in index.css).
  */
-export function Dialog({ open, onClose, labelledBy, wide = false, children }: DialogProps) {
+export function Dialog({ open, onClose, labelledBy, size = 'default', children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
 
@@ -49,7 +49,7 @@ export function Dialog({ open, onClose, labelledBy, wide = false, children }: Di
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
-      className={wide ? 'dialog dialog-wide' : 'dialog'}
+      className={size === 'default' ? 'dialog' : `dialog dialog-${size}`}
       // Escape: play the exit instead of vanishing
       onCancel={e => {
         e.preventDefault();
